@@ -17,6 +17,21 @@ modules:
       - source: system
         destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
 
+  # Bazzite 45.20261216 dropped mozilla-openh264 but still ships openh264, and
+  # Fedora's firefox RPM requires (mozilla-openh264 if openh264). Pull it from
+  # negativo17 (disabled in the base image) before firefox is installed. This
+  # must be its own module: the dnf module installs plain package names before
+  # repo-scoped ones, so inside the module below firefox would still go first.
+  # The repo-scoped install sees only negativo17, so mozilla-openh264's
+  # dependency mozilla-filesystem (from Fedora) is listed plainly to go first.
+  - type: dnf
+    install:
+      packages:
+        - mozilla-filesystem
+        - repo: fedora-multimedia
+          packages:
+            - mozilla-openh264
+
   - type: dnf
     repos:
       copr:
